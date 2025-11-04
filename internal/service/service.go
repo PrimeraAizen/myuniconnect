@@ -8,6 +8,7 @@ import (
 type Service struct {
 	ExampleService Example
 	HealthService  Health
+	AuthService    AuthService
 }
 
 type Deps struct {
@@ -16,8 +17,14 @@ type Deps struct {
 }
 
 func NewServices(deps Deps) *Service {
+	authService, err := NewAuthService(deps.Repos.User, deps.Config)
+	if err != nil {
+		panic("failed to create auth service: " + err.Error())
+	}
+
 	return &Service{
 		ExampleService: NewExampleService(deps.Repos.Example),
 		HealthService:  NewHealthService(deps.Repos.Health),
+		AuthService:    authService,
 	}
 }
